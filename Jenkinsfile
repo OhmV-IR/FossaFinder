@@ -69,6 +69,9 @@ pipeline {
               stage("Checkout") {
                 steps {
                   checkout scm
+                  // The repo stores binary assets in Git LFS; a plain checkout leaves
+                  // pointer files, which Unity can't import. Needs git-lfs on the agent.
+                  sh 'git lfs install --local && git lfs pull'
                 }
               }
               stage("Build") {
