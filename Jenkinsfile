@@ -5,7 +5,7 @@
 // Unity 2018.2 notes:
 // - Linux64 builds with Mono only (Linux IL2CPP starts in 2019.3). Win64 IL2CPP only
 //   builds on a Windows machine, so on the Linux agent the editor script uses Mono.
-// - Agent image modules (UNITY_INSTALLS): 2018.2.21f1:a122f5dc316d:windows-mono,webgl
+// - Agent image modules (UNITY_INSTALLS): 2018.2.21f1:a122f5dc316d:windows-mono
 def buildDir(String target, String buildType) {
   def projectPrefix = (env.PROJECT_DIR == '.') ? '' : "${env.PROJECT_DIR}/"
   return "${projectPrefix}Builds/${target}/${buildType}"
@@ -35,12 +35,13 @@ pipeline {
       matrix {
         axes {
           axis {
-            // Unity -buildTarget names. Remove the platforms this project doesn't ship.
-            name 'TARGET'
-            // No WebGL: the Oculus SDK in Assets/Oculus (Avatar, LipSync) uses
+            // Unity -buildTarget names.
+            // Win64 only: the Oculus and SteamVR plugins only run on Windows.
+            // No WebGL either: the Oculus SDK in Assets/Oculus (Avatar, LipSync) uses
             // UnityEngine.Microphone, which doesn't exist on WebGL (error CS0103).
             // The webglBuild branch builds WebGL by deleting Assets/Oculus.
-            values 'Linux64', 'Win64'
+            name 'TARGET'
+            values 'Win64'
           }
           axis {
             // Add 'Development' to also build development players
